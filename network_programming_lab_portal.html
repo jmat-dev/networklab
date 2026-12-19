@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Programming Lab | Digital Learning Portal</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--cyan:#25b8c5;--ink:#172536;--muted:#64748b;--bg:#f3f7fb;--card:#fff;--line:#dce5ee;--green:#16845b;--orange:#e28a27;--shadow:0 12px 32px #10243a12}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:linear-gradient(120deg,#0d2136,#124b75 65%,#167f91);color:white;padding:28px max(22px,calc((100% - 1180px)/2)) 24px}
+.topline{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.brand{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#bdeaf0;font-weight:800}.tag{border:1px solid #ffffff55;border-radius:30px;padding:6px 12px;font-size:12px}
+h1{font-size:clamp(27px,4vw,43px);line-height:1.1;margin:22px 0 10px;max-width:780px}.hero p{color:#d5e6f3;max-width:720px;margin:0}.hero-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.stat{background:#ffffff14;border:1px solid #ffffff24;padding:10px 14px;border-radius:12px;font-size:13px}.stat b{font-size:19px;display:block}
+.shell{max-width:1180px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px}
+aside{align-self:start;position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.aside-title{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:4px 8px 10px}
+nav button{display:flex;width:100%;text-align:left;border:0;background:transparent;padding:10px 11px;border-radius:9px;color:#42556a;font-weight:650;cursor:pointer;margin:2px 0;font-size:13px}
+nav button:hover,nav button.active{background:#e9f4fb;color:#0e5c91}
+.progress{height:8px;background:#e7edf3;border-radius:20px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:.3s}
+main{min-width:0}.panel{display:none}.panel.active{display:block}
+.pagehead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin:4px 0 18px}.eyebrow{color:var(--blue);font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.12em}.pagehead h2{margin:4px 0;font-size:26px}.sub{color:var(--muted);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card h3{margin:0 0 8px;font-size:17px}.card p{margin:7px 0;color:#526477;font-size:14px}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#e8f4fb;color:#135f91;font-size:11px;font-weight:800;margin:2px 4px 2px 0}
+.btn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 14px;font-weight:750;cursor:pointer}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#eaf2f8;color:#155b89}.btn.dark{background:var(--navy)}.btn.small{font-size:12px;padding:7px 10px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink);max-width:100%}
+.search{width:100%;margin:0 0 14px}.exercise{border:1px solid var(--line);border-radius:13px;background:white;margin:10px 0;overflow:hidden}.exercise summary{cursor:pointer;padding:15px 17px;font-weight:750;display:flex;gap:12px;align-items:center;list-style:none}.exercise summary::-webkit-details-marker{display:none}.num{background:#eaf4fb;color:#1769aa;border-radius:9px;padding:5px 9px;font-size:12px}.exercise-body{padding:0 17px 17px;border-top:1px solid var(--line)}
+pre{background:#0c1b2a;color:#d9e8f4;padding:16px;border-radius:11px;overflow:auto;font-size:12px;line-height:1.55;white-space:pre;tab-size:4}.codebar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:13px;flex-wrap:wrap}.explain{background:#f2f8fc;border-left:3px solid var(--cyan);padding:12px 14px;border-radius:0 9px 9px 0;font-size:13px;color:#43566a;margin:10px 0}
+.steps{padding-left:20px;color:#526477;font-size:14px}.steps li{margin:6px 0}.co{font-size:11px;color:var(--green);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:#526477;background:#f6f9fc}
+.quiz-q{padding:14px 0;border-bottom:1px solid var(--line)}.quiz-q:last-child{border:0}.option{display:block;margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px}.option:hover{background:#f2f8fc}.feedback{font-size:13px;font-weight:700;margin-top:7px}
+.game-board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.tile{min-height:82px;border:1px solid var(--line);background:#edf5fa;border-radius:12px;font-size:22px;cursor:pointer;font-weight:800}.tile.revealed{background:#fff;border-color:#75c4d0}.tile.matched{background:#e5f7ee;border-color:#8ac8a7}
+.packet{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.packet span{background:#e8f4fb;border:1px solid #c9e3f2;padding:8px 11px;border-radius:8px;font-weight:750;font-size:13px}
+footer{max-width:1180px;margin:20px auto;padding:18px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:850px){.shell{grid-template-columns:1fr}aside{position:static}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.three{grid-template-columns:1fr}}
+@media(max-width:480px){nav{grid-template-columns:1fr 1fr}.card{padding:15px}.game-board{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topline"><div class="brand">Saintgits · Department of CSE · Learning Portal</div><div class="tag">S6 · 24CSL3246 · 1 Credit</div></div>
+ <div class="hero"><h1>Network Programming Laboratory</h1><p>Learn networking by building it. Explore protocols, write programs in Python and C, experiment with packet flow, and test your understanding through interactive activities.</p>
+ <div class="hero-stats"><div class="stat"><b>12</b>Lab exercises</div><div class="stat"><b>2</b>Programming languages</div><div class="stat"><b>5</b>Course outcomes</div><div class="stat"><b>24 hrs</b>Content delivery</div></div></div>
+</header>
+<div class="shell">
+<aside>
+ <div class="aside-title">Learning menu</div>
+ <nav id="nav">
+ <button class="active" data-page="overview">⌂ &nbsp; Overview</button>
+ <button data-page="modules">▤ &nbsp; Lab exercises</button>
+ <button data-page="playground">⌘ &nbsp; Code playground</button>
+ <button data-page="games">♧ &nbsp; Learning games</button>
+ <button data-page="quiz">✓ &nbsp; Quiz & assessment</button>
+ <button data-page="selflearn">✦ &nbsp; Self-learning plan</button>
+ <button data-page="exam">▣ &nbsp; Lab exam prep</button>
+ </nav>
+ <div class="aside-title" style="margin-top:18px">Your progress</div>
+ <div class="progress"><span id="progressbar"></span></div>
+ <div style="font-size:12px;color:#64748b"><b id="progresscount">0 / 12</b> exercises completed</div>
+ <button class="btn secondary small" style="width:100%;margin-top:12px" onclick="resetProgress()">Reset progress</button>
+</aside>
+<main>
+<section class="panel active" id="overview">
+ <div class="pagehead"><div><div class="eyebrow">Start here</div><h2>Welcome to the lab</h2><p class="sub">A practical route from networking fundamentals to working network applications.</p></div></div>
+ <div class="card"><h3>What you will learn</h3><p>This course develops practical skills in Linux network configuration, system calls, reliable data transfer, socket programming, routing, congestion control, network simulation and packet analysis.</p>
+ <div><span class="pill">CO1 · Linux commands & configuration</span><span class="pill">CO2 · Sliding window protocols</span><span class="pill">CO3 · Socket applications</span><span class="pill">CO4 · Routing algorithms</span><span class="pill">CO5 · Traffic analysis</span></div></div>
+ <div class="grid three">
+  <div class="card"><h3>01 · Understand</h3><p>Read the concept, identify the network problem, and trace how data moves.</p></div>
+  <div class="card"><h3>02 · Implement</h3><p>Study the Python and C examples, compile or run them, then modify a parameter.</p></div>
+  <div class="card"><h3>03 · Evaluate</h3><p>Record output, test edge cases, answer the quiz, and explain your observations.</p></div>
+ </div>
+ <div class="card"><h3>Course exercise map</h3><table><thead><tr><th>#</th><th>Exercise</th><th>CO</th><th>Focus</th></tr></thead><tbody>
+ <tr><td>1</td><td>Linux network configuration and utilities</td><td>CO1</td><td>Commands</td></tr><tr><td>2</td><td>Linux system calls for networking</td><td>CO1</td><td>Socket API</td></tr><tr><td>3–5</td><td>Stop-and-Wait, Go-Back-N, Selective Repeat ARQ</td><td>CO2</td><td>Reliable transfer</td></tr><tr><td>6–7</td><td>SMTP and FTP socket applications</td><td>CO3</td><td>Client/server</td></tr><tr><td>8–9</td><td>Routing and Leaky Bucket</td><td>CO4</td><td>Path & traffic</td></tr><tr><td>10–12</td><td>NS2, Wireshark and NAM</td><td>CO5</td><td>Simulation & analysis</td></tr>
+ </tbody></table></div>
+ <div class="card"><h3>How to use this portal</h3><ol class="steps"><li>Open <b>Lab exercises</b> and select an experiment.</li><li>Read the concept and algorithm before looking at the code.</li><li>Compare Python and C approaches. Compile and run locally where required.</li><li>Use the games for quick revision and the quiz for self-check.</li><li>Mark each exercise complete after you can explain the output independently.</li></ol></div>
+</section>
+
+<section class="panel" id="modules">
+ <div class="pagehead"><div><div class="eyebrow">Practical learning</div><h2>Lab exercises</h2><p class="sub">All 12 exercises from the course syllabus, with concepts, procedures and code starters.</p></div></div>
+ <input class="search" id="moduleSearch" placeholder="Search exercises, protocols or tools…" oninput="filterModules()">
+ <div id="exerciseList"></div>
+</section>
+
+<section class="panel" id="playground">
+ <div class="pagehead"><div><div class="eyebrow">Learn by reading code</div><h2>Code playground</h2><p class="sub">Switch language, inspect the annotated example, and copy it to your editor.</p></div></div>
+ <div class="card"><label for="codeTopic"><b>Choose a topic</b></label> <select id="codeTopic" onchange="showCode()"></select> <label for="codeLang" style="margin-left:12px"><b>Language</b></label> <select id="codeLang" onchange="showCode()"><option>Python</option><option>C</option></select>
+ <div class="explain" id="codeExplain"></div><div class="codebar"><b id="codeTitle">Example</b><button class="btn small" onclick="copyCode()">Copy code</button></div><pre><code id="codeArea"></code></pre>
+ <p class="sub">Execution note: Python examples require Python 3. C examples can be compiled on Linux using <code>gcc filename.c -o program</code> and run with <code>./program</code>. Socket examples should be tested on localhost or an authorised lab network.</p></div>
+</section>
+
+<section class="panel" id="games">
+ <div class="pagehead"><div><div class="eyebrow">Play · practise · remember</div><h2>Learning games</h2><p class="sub">Short activities to strengthen protocol understanding.</p></div></div>
+ <div class="card"><h3>Game 1 · Network memory match</h3><p>Match each networking term with its purpose. Select two tiles.</p><div id="memoryBoard" class="game-board"></div><p id="memoryStatus" class="sub">Find all matching pairs.</p><button class="btn secondary small" onclick="newMemory()">Restart game</button></div>
+ <div class="card"><h3>Game 2 · Build the TCP connection</h3><p>Arrange the handshake messages in the correct sequence. Click the steps in order.</p><div id="handshakeChoices" class="packet"></div><p id="handshakeStatus" class="sub">Your sequence: —</p><button class="btn secondary small" onclick="resetHandshake()">Shuffle steps</button></div>
+ <div class="card"><h3>Game 3 · Packet delivery challenge</h3><p>A sender transmits frames 1, 2 and 3. Frame 2 is lost. In Go-Back-N, what should the sender retransmit after timeout?</p><button class="btn secondary" onclick="gameAnswer('2')">Only frame 2</button> <button class="btn secondary" onclick="gameAnswer('2, 3')">Frames 2 and 3</button> <button class="btn secondary" onclick="gameAnswer('1, 2, 3')">Frames 1, 2 and 3</button><p id="gameAnswer" class="feedback"></p></div>
+</section>
+
+<section class="panel" id="quiz">
+ <div class="pagehead"><div><div class="eyebrow">Check your understanding</div><h2>Practice quiz</h2><p class="sub">Ten questions covering the core ideas in the laboratory syllabus.</p></div></div>
+ <div class="card"><div id="quizArea"></div><button class="btn" onclick="submitQuiz()">Submit answers</button> <button class="btn secondary" onclick="resetQuiz()">Try again</button><p id="quizResult" class="feedback" aria-live="polite"></p></div>
+</section>
+
+<section class="panel" id="selflearn">
+ <div class="pagehead"><div><div class="eyebrow">Independent learning</div><h2>Self-learning strategies</h2><p class="sub">Use a repeatable routine to move from reading to independent implementation.</p></div></div>
+ <div class="grid">
+ <div class="card"><h3>1. Predict before running</h3><p>Read the code and write down the expected output. Run it only after making your prediction. Compare the result and explain any difference.</p></div>
+ <div class="card"><h3>2. Change one variable</h3><p>Change window size, timeout, packet loss, bucket capacity or topology size. Keep other values fixed and record the effect.</p></div>
+ <div class="card"><h3>3. Trace a packet</h3><p>Draw sender, receiver, sequence number, acknowledgement and timeout events. Use Wireshark to connect your drawing with real packets.</p></div>
+ <div class="card"><h3>4. Compare languages</h3><p>Implement the same logic in Python and C. Identify what each language provides directly and what must be managed explicitly.</p></div>
+ <div class="card"><h3>5. Debug systematically</h3><p>Check interface configuration, IP address, port, process state, firewall and application logs. Change one thing at a time.</p></div>
+ <div class="card"><h3>6. Maintain a lab journal</h3><p>For every exercise, record aim, algorithm, environment, code changes, output, observation, limitation and two viva questions.</p></div>
+ </div>
+ <div class="card"><h3>Suggested 7-day self-learning cycle</h3><table><tr><th>Day</th><th>Focus</th><th>Deliverable</th></tr><tr><td>1</td><td>Linux commands and socket concepts</td><td>Command log and socket flow sketch</td></tr><tr><td>2</td><td>Stop-and-Wait and Go-Back-N</td><td>Frame timeline and comparison</td></tr><tr><td>3</td><td>Selective Repeat</td><td>Selective retransmission trace</td></tr><tr><td>4</td><td>TCP client/server, SMTP and FTP</td><td>Local client/server test</td></tr><tr><td>5</td><td>Routing and Leaky Bucket</td><td>Routing table and traffic trace</td></tr><tr><td>6</td><td>NS2, NAM and Wireshark</td><td>Simulation or packet-analysis notes</td></tr><tr><td>7</td><td>Revision and mock practical</td><td>Timed implementation and viva</td></tr></table></div>
+ <div class="card"><h3>Learning checklist</h3><div id="learnChecklist"></div></div>
+</section>
+
+<section class="panel" id="exam">
+ <div class="pagehead"><div><div class="eyebrow">Prepare for assessment</div><h2>Laboratory exam preparation</h2><p class="sub">Plan your practical work around the published evaluation components.</p></div></div>
+ <div class="card"><h3>Evaluation structure</h3><table><tr><th>Component</th><th>Marks</th><th>What to prepare</th></tr><tr><td>Laboratory Practice (CIE)</td><td>30</td><td>Regular practice, records and implementation</td></tr><tr><td>Internal Test (CIE)</td><td>10</td><td>Concepts, algorithms and short programs</td></tr><tr><td>Attendance (CIE)</td><td>10</td><td>Attendance</td></tr><tr><td>Algorithm / flowchart / methodology (ESE)</td><td>10</td><td>Clear steps and protocol flow</td></tr><tr><td>Performance / program (ESE)</td><td>20</td><td>Correct implementation and execution</td></tr><tr><td>Result / output (ESE)</td><td>10</td><td>Valid output and interpretation</td></tr><tr><td>Viva-voce (ESE)</td><td>10</td><td>Explain design choices and limitations</td></tr></table></div>
+ <div class="grid">
+ <div class="card"><h3>Before the practical</h3><ul class="steps"><li>Practise each selected experiment without copying.</li><li>Know the input, output and boundary conditions.</li><li>Revise socket system calls and protocol terminology.</li><li>Check compiler, Python and required tools.</li></ul></div>
+ <div class="card"><h3>During the practical</h3><ul class="steps"><li>Read the question and identify the expected behaviour.</li><li>Write algorithm or flowchart before coding.</li><li>Compile/run incrementally and correct errors.</li><li>Show output and explain the result clearly.</li></ul></div>
+ </div>
+ <div class="card"><h3>Viva questions to practise</h3><details class="exercise"><summary>What is the difference between TCP and UDP?</summary><div class="exercise-body"><p>TCP is connection-oriented and provides reliable, ordered byte-stream delivery. UDP is connectionless and provides datagrams without built-in delivery or ordering guarantees.</p></div></details><details class="exercise"><summary>Why are sequence numbers used in ARQ?</summary><div class="exercise-body"><p>They identify frames so the receiver and sender can detect duplicates, track progress and associate acknowledgements with transmitted data.</p></div></details><details class="exercise"><summary>What is the purpose of bind()?</summary><div class="exercise-body"><p>It associates a socket with a local IP address and port, so a server can receive traffic at that endpoint.</p></div></details><details class="exercise"><summary>What is the difference between Distance Vector and Link State routing?</summary><div class="exercise-body"><p>Distance Vector routers exchange route information with neighbours. Link State routers distribute link-state information and compute shortest paths using a network topology database.</p></div></details><details class="exercise"><summary>What information can Wireshark reveal?</summary><div class="exercise-body"><p>It can display captured frames and protocol fields such as addresses, ports, flags, lengths and timing, subject to capture permissions and encryption.</p></div></details></div>
+</section>
+</main></div>
+<footer>Network Programming Laboratory · 24CSL3246 · Learning resource for S6 CSE. Follow institutional lab instructions and use network tools only on systems you are authorised to test.</footer>
+<script>
+const exercises=[
+{n:1,title:"Basic Network Configuration and Command-line Networking Utilities in Linux",co:"CO1",aim:"Understand and configure network settings using Linux configuration files and commands such as ifconfig, ip, ping, netstat and traceroute.",concept:"A host communicates over a network using interfaces, IP addresses, routes and name-resolution settings. Diagnostic utilities help inspect configuration and test reachability. Modern Linux systems commonly use the ip command; some legacy tools may need separate installation.",steps:["List interfaces and addresses using ip addr show.","Inspect routing information using ip route.","Test reachability to an approved host using ping.","Inspect listening sockets with ss -tuln (netstat may also be available).","Trace the route using traceroute or tracepath, where permitted.","Record the interface, address, route and observed responses."],observe:"Compare a successful ping with a failed ping. A failed response does not always prove the host is down; firewalls and filtering may block ICMP.",code:"linux"},
+{n:2,title:"Introduction to Linux System Calls for Network Programming",co:"CO1",aim:"Become familiar with socket(), bind(), listen(), accept(), connect(), send() and recv() in Linux.",concept:"A socket is an endpoint for communication. A TCP server creates a socket, binds it to an address and port, listens for connections and accepts a client. A client creates a socket and connects. Data is exchanged using send/recv (or read/write), then sockets are closed.",steps:["Create a TCP socket with socket().","For a server, prepare sockaddr_in and bind() it to a local port.","Call listen() and accept() to receive a client connection.","For a client, call connect() to the server endpoint.","Exchange bytes with send() and recv(); check return values.","Close connected and listening sockets."],observe:"TCP is a byte stream: one send() call does not necessarily correspond to one recv() call. Production code must handle partial sends/receives, errors and network byte order.",code:"socket"},
+{n:3,title:"Simulation of Stop-and-Wait ARQ Protocol",co:"CO2",aim:"Simulate reliable data transmission over an unreliable network using Stop-and-Wait ARQ.",concept:"The sender transmits one frame and waits for its acknowledgement before sending the next. If the ACK is not received before timeout, the frame is retransmitted. A sequence bit (0/1) helps distinguish a new frame from a duplicate.",steps:["Set the number of frames and timeout/loss assumptions.","Send one frame with its sequence number.","Simulate receiver acceptance and ACK generation.","If ACK is lost, wait for timeout and retransmit.","Advance to the next sequence number only after a valid ACK.","Count transmissions and retransmissions."],observe:"Stop-and-Wait is simple but has low link utilisation when propagation delay is large because only one frame can be outstanding.",code:"stop"},
+{n:4,title:"Simulation of Go-Back-N ARQ Protocol",co:"CO2",aim:"Implement a sliding-window protocol for flow control and error handling.",concept:"The sender can transmit multiple frames up to a window size. The receiver accepts in-order frames and uses cumulative acknowledgements. If a frame is lost, later out-of-order frames are discarded; after timeout, the sender retransmits the missing frame and subsequent outstanding frames.",steps:["Choose sequence number space and sender window size.","Transmit frames while the window has space.","At receiver, accept only the next expected frame.","Generate cumulative ACK for the next expected sequence number.","On timeout, retransmit all unacknowledged frames from the base.","Update the window when acknowledgement arrives."],observe:"Go-Back-N may retransmit correctly delivered later frames, but receiver logic is comparatively simple.",code:"gbn"},
+{n:5,title:"Simulation of Selective Repeat ARQ Protocol",co:"CO2",aim:"Demonstrate selective acknowledgement and sliding windows.",concept:"Selective Repeat allows the receiver to buffer correctly received out-of-order frames. Only missing or damaged frames need retransmission. Each outstanding frame generally has its own timer, and sequence-number space must be large enough relative to the window.",steps:["Set sender and receiver window sizes.","Transmit frames within the sender window.","Receiver stores valid frames even if earlier frames are missing.","Send acknowledgements for individual frames.","Retransmit only frames whose ACK is missing after timeout.","Deliver buffered frames in order when gaps are filled."],observe:"Selective Repeat reduces unnecessary retransmissions but requires more receiver buffering and more complex state management.",code:"sr"},
+{n:6,title:"Implementation of Simple Mail Transfer Protocol (SMTP)",co:"CO3",aim:"Simulate a simple mail-sending client that communicates with an SMTP server using sockets.",concept:"SMTP is an application-layer protocol for sending email. A client typically establishes a TCP connection, reads the server greeting, sends EHLO/HELO, performs authentication when required, issues MAIL FROM, RCPT TO and DATA, then ends the message with a dot line and sends QUIT. Real servers commonly require TLS and authentication.",steps:["Use a test SMTP server or controlled local mail server; do not use public relays without permission.","Connect to the configured server and port.","Read server responses and send protocol commands in the required order.","Provide envelope sender/recipient and message data.","Check each server response and close the connection cleanly.","Never hard-code credentials; use secure configuration and TLS."],observe:"SMTP is a command/response protocol. Production clients should use a maintained mail library, TLS, authentication and proper MIME formatting.",code:"smtp"},
+{n:7,title:"Implementation of File Transfer Protocol (FTP)",co:"CO3",aim:"Develop a simplified FTP client-server application supporting file upload and download using TCP sockets.",concept:"Traditional FTP uses a control connection for commands and a separate data connection for file contents. Active and passive modes differ in how the data connection is established. FTP transmits credentials and data without encryption unless protected by extensions; use SFTP or FTPS for secure real-world transfers.",steps:["Set up a controlled local FTP server or test environment.","Connect to the control port and read the greeting.","Authenticate only with test credentials.","Issue a directory or transfer command and establish the data connection.","Transfer file bytes and close the data connection.","Check server response and verify file integrity."],observe:"Do not confuse FTP with SFTP: SFTP is a separate file-transfer protocol over SSH.",code:"ftp"},
+{n:8,title:"Simulation of Distance Vector Routing or Link State Routing Algorithm",co:"CO4",aim:"Simulate Distance Vector (Bellman-Ford) or Link State (Dijkstra) routing to understand routing decisions.",concept:"Distance Vector routers iteratively update path costs using information from neighbours. Link State routers build a topology graph and compute shortest paths from a source. Edge weights represent link costs; unreachable nodes have infinite distance.",steps:["Represent the network as a weighted graph or cost matrix.","Select a source router.","For Distance Vector, repeatedly relax routes using neighbour distance vectors until stable.","For Link State, repeatedly select the unvisited node with minimum tentative distance and relax its neighbours.","Display the final cost and next-hop/path information.","Test a changed link cost and compare routes."],observe:"Dijkstra's standard algorithm assumes non-negative edge weights. Bellman-Ford can handle negative weights in general graphs, but routing protocols need additional safeguards against loops and instability.",code:"routing"},
+{n:9,title:"Implementation of Leaky Bucket Algorithm for Congestion Control",co:"CO4",aim:"Implement traffic shaping using the Leaky Bucket algorithm.",concept:"The leaky bucket models a queue with a fixed capacity and a controlled output rate. Incoming packets are queued if space is available; packets arriving when the bucket is full are dropped. At each time step, a fixed amount of queued traffic is transmitted.",steps:["Set bucket capacity and leak/output rate.","Read incoming packet sizes for each time interval.","If incoming data exceeds available capacity, drop the excess according to the chosen model.","Transmit up to the leak rate from the queue.","Record queued data, transmitted data and dropped data.","Repeat for the traffic sequence."],observe:"A leaky bucket smooths bursts into a steadier output. Clearly state whether the simulation treats packet sizes as bytes or packet units.",code:"leaky"},
+{n:10,title:"Network Simulation and Traffic Analysis using NS2 Simulator in a LAN Setup",co:"CO5",aim:"Investigate network behaviour in a LAN scenario using NS2 and evaluate protocol performance.",concept:"NS2 is a discrete-event network simulator. A Tcl script defines nodes, links, queues, traffic agents, applications and events. Trace files record events and can be analysed for packet delivery, delay, throughput and drops.",steps:["Create a Tcl simulation script with nodes and duplex links.","Configure link bandwidth, delay and queue type.","Attach transport agents and traffic applications.","Schedule traffic start/stop events and finish the simulation.","Run NS2 to generate trace and NAM files.","Analyse trace metrics and visualise events using NAM."],observe:"Keep topology, traffic pattern, simulation duration and queue settings documented so results can be reproduced. Tool availability and trace format depend on the installed NS2 version.",code:"ns2"},
+{n:11,title:"Network Traffic Capture and Analysis using Wireshark",co:"CO5",aim:"Capture live packets and interpret packet-level communication and protocol behaviour.",concept:"Wireshark captures frames from a selected interface and decodes protocol layers. Capture filters limit what is recorded; display filters select packets from an existing capture. Useful fields include source/destination addresses, ports, TCP flags, sequence/acknowledgement numbers and timestamps.",steps:["Select an interface for which you have capture permission.","Start a capture and generate a small, known test exchange.","Stop capture and apply a display filter such as dns, tcp or icmp.","Select a packet and expand Ethernet, IP, TCP/UDP and application layers.","Follow a TCP stream when appropriate.","Record observations and save a sanitised capture if needed."],observe:"Encrypted application payloads are not normally readable without authorised decryption material. Capture only traffic you are permitted to inspect.",code:"wireshark"},
+{n:12,title:"Creation and Visualization of Network Topologies using NAM",co:"CO5",aim:"Design, simulate and visualise network topologies using Network Animator.",concept:"NAM displays network simulation events such as node movement, links, packet transmission and drops. It is commonly used with NS2-generated NAM trace files. The topology and events must be defined by the simulation script.",steps:["Design a small topology with labelled nodes and links.","Create the corresponding NS2 simulation script.","Configure link characteristics and traffic events.","Generate a NAM trace file during simulation.","Open the trace in NAM and observe packet movement.","Relate visual events to trace records and simulation parameters."],observe:"A visual animation helps explain event order but should be supported by trace-based measurements for quantitative conclusions.",code:"ns2"}
+];
+const codeSamples={
+linux:{Python:`# Inspect local network information from Linux commands
+import subprocess
+
+commands = ["ip addr show", "ip route", "ss -tuln"]
+for command in commands:
+    print("\\n$", command)
+    # shell=False avoids shell interpretation; split into arguments
+    result = subprocess.run(command.split(), text=True,
+                            capture_output=True)
+    print(result.stdout if result.stdout else result.stderr)
+
+# Test only a host you are permitted to contact
+# subprocess.run(["ping", "-c", "4", "127.0.0.1"])`,
+C:`/* Run selected Linux network utilities from a C program */
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    /* system() invokes a command processor.
+       Use fixed commands only; never pass untrusted input. */
+    puts("Interface and address information:");
+    system("ip addr show");
+    puts("\\nRouting table:");
+    system("ip route");
+    puts("\\nListening TCP/UDP sockets:");
+    system("ss -tuln");
+    return 0;
+}`},
+socket:{Python:`# TCP echo server: run this first, then run the client
+import socket
+
+HOST, PORT = "127.0.0.1", 5000
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((HOST, PORT))       # choose local endpoint
+    server.listen(1)                # wait for a client
+    print("Waiting for connection...")
+    conn, address = server.accept()
+    with conn:
+        print("Connected:", address)
+        data = conn.recv(1024)      # receive bytes
+        conn.sendall(b"Echo: " + data)
+# Client: socket.connect((HOST, PORT)); sendall(b"hello")`,
+C:`/* Minimal TCP server skeleton for Linux (localhost only) */
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
+int main(void) {
+    int s = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in a = {0};
+    a.sin_family = AF_INET;
+    a.sin_port = htons(5000);
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (s < 0 || bind(s,(struct sockaddr*)&a,sizeof(a)) < 0 ||
+        listen(s, 1) < 0) { perror("server"); return 1; }
+    puts("Waiting on 127.0.0.1:5000");
+    int c = accept(s, NULL, NULL);
+    if (c >= 0) {
+        char buf[256] = {0};
+        ssize_t n = recv(c, buf, sizeof(buf)-1, 0);
+        if (n > 0) send(c, buf, (size_t)n, 0);
+        close(c);
+    }
+    close(s);
+    return 0;
+}`},
+stop:{Python:`# Stop-and-Wait ARQ: deterministic loss demonstration
+frames = ["F0", "F1", "F2"]
+lost_ack_once = {"F1"}
+
+for frame in frames:
+    attempt = 1
+    while True:
+        print(f"Send {frame}, attempt {attempt}")
+        # Model: receiver gets frame; ACK for F1 is lost once
+        if frame in lost_ack_once:
+            print("  ACK lost -> timeout")
+            lost_ack_once.remove(frame)
+            attempt += 1
+            continue
+        print(f"  ACK received for {frame}")
+        break
+print("All frames delivered reliably.")`,
+C:`/* Stop-and-Wait ARQ conceptual simulation */
+#include <stdio.h>
+
+int main(void) {
+    int frames = 3;
+    for (int seq = 0; seq < frames; seq++) {
+        int acknowledged = 0, attempt = 0;
+        while (!acknowledged) {
+            attempt++;
+            printf("Transmit frame %d (attempt %d)\\n", seq, attempt);
+            /* Simulate first ACK loss for frame 1 */
+            if (seq == 1 && attempt == 1) {
+                puts("ACK lost: timeout, retransmit");
+            } else {
+                printf("ACK %d received\\n", seq);
+                acknowledged = 1;
+            }
+        }
+    }
+    return 0;
+}`},
+gbn:{Python:`# Go-Back-N: frame 2 is lost; receiver expects in-order frames
+frames = [0, 1, 2, 3, 4]
+window = 3
+lost = {2}
+base = 0
+while base < len(frames):
+    end = min(base + window, len(frames))
+    print("Send window:", list(range(base, end)))
+    expected = base
+    for f in range(base, end):
+        if f in lost:
+            print(" Frame", f, "lost")
+            break
+        if f == expected:
+            print(" Receiver accepts", f)
+            expected += 1
+    if expected == end:
+        base = end
+    else:
+        print("Timeout: go back to", expected)
+        lost.clear()  # retransmission succeeds in this model
+        base = expected`,
+C:`/* Simplified Go-Back-N event demonstration */
+#include <stdio.h>
+int main(void) {
+    int total = 5, window = 3, base = 0, lost_frame = 2;
+    while (base < total) {
+        int end = base + window;
+        if (end > total) end = total;
+        printf("Window [%d..%d): send frames\\n", base, end);
+        int next_expected = base;
+        for (int f = base; f < end; f++) {
+            if (f == lost_frame) {
+                printf("Frame %d lost; later frames discarded\\n", f);
+                break;
+            }
+            printf("Receiver accepts frame %d\\n", f);
+            next_expected++;
+        }
+        if (next_expected == end) base = end;
+        else {
+            printf("Timeout: retransmit from %d\\n", next_expected);
+            lost_frame = -1; /* next transmission succeeds */
+            base = next_expected;
+        }
+    }
+    return 0;
+}`},
+sr:{Python:`# Selective Repeat: buffer out-of-order frames
+frames = [0, 1, 2, 3, 4]
+lost_once = {2}
+received = set()
+for f in frames:
+    if f in lost_once:
+        print("Frame", f, "lost")
+    else:
+        received.add(f)
+        print("Receiver buffers/accepts", f, "and ACKs it")
+for f in sorted(lost_once):
+    print("Timeout: retransmit only", f)
+    received.add(f)
+print("In-order delivery:", sorted(received))`,
+C:`/* Selective Repeat conceptual simulation */
+#include <stdio.h>
+int main(void) {
+    int received[5] = {0};
+    int lost = 2;
+    for (int f = 0; f < 5; f++) {
+        if (f == lost) printf("Frame %d lost\\n", f);
+        else {
+            received[f] = 1;
+            printf("Frame %d buffered; individual ACK sent\\n", f);
+        }
+    }
+    printf("Timeout: retransmit frame %d only\\n", lost);
+    received[lost] = 1;
+    puts("In-order delivery:");
+    for (int f = 0; f < 5; f++)
+        if (received[f]) printf("%d ", f);
+    puts("");
+    return 0;
+}`},
+smtp:{Python:`# Inspect SMTP dialogue using a local test SMTP server.
+# This example is intentionally limited to an unauthenticated test server.
+import smtplib
+from email.message import EmailMessage
+
+msg = EmailMessage()
+msg["From"] = "student@example.test"
+msg["To"] = "lab@example.test"
+msg["Subject"] = "SMTP laboratory test"
+msg.set_content("Test message from the network programming lab.")
+
+# Use a local test service such as a lab SMTP sink.
+with smtplib.SMTP("127.0.0.1", 1025, timeout=5) as smtp:
+    smtp.send_message(msg)
+print("Message submitted to local test server.")`,
+C:`/* SMTP is a line-oriented command/response protocol.
+   For real mail, prefer a maintained SMTP library with TLS/auth.
+   This shows the socket-level command sequence only. */
+#include <stdio.h>
+int main(void) {
+    puts("Typical SMTP dialogue:");
+    puts("Server: 220 greeting");
+    puts("Client: EHLO lab.example");
+    puts("Server: 250 capabilities");
+    puts("Client: MAIL FROM:<sender@example.test>");
+    puts("Client: RCPT TO:<receiver@example.test>");
+    puts("Client: DATA");
+    puts("Client: Subject: Lab test");
+    puts("Client: (message body)");
+    puts("Client: .");
+    puts("Client: QUIT");
+    return 0;
+}`},
+ftp:{Python:`# Safe local file transfer using a controlled FTP test server.
+# This client uses ftplib; credentials are for a lab-only account.
+from ftplib import FTP
+
+with FTP() as ftp:
+    ftp.connect("127.0.0.1", 2121, timeout=5)
+    ftp.login("labuser", "labpass")  # replace with test credentials
+    print("Server directory:", ftp.pwd())
+    # List only files in the authorised test directory
+    ftp.retrlines("LIST")
+    # Download a known test file:
+    # with open("download.txt", "wb") as f:
+    #     ftp.retrbinary("RETR sample.txt", f.write)
+    ftp.quit()`,
+C:`/* FTP client/server requires control and data connections.
+   For a complete implementation, use a maintained FTP library.
+   This C example prints the protocol stages for study. */
+#include <stdio.h>
+int main(void) {
+    puts("1. Connect to FTP control endpoint");
+    puts("2. Read 220 greeting");
+    puts("3. USER / PASS (test account only)");
+    puts("4. PASV or PORT to establish data connection");
+    puts("5. RETR filename or STOR filename");
+    puts("6. Transfer bytes on data connection");
+    puts("7. Read final server response and QUIT");
+    return 0;
+}`},
+routing:{Python:`# Dijkstra shortest path using an adjacency list
+import heapq
+graph = {
+    "A": [("B", 2), ("C", 5)],
+    "B": [("A", 2), ("C", 1), ("D", 4)],
+    "C": [("A", 5), ("B", 1), ("D", 2)],
+    "D": [("B", 4), ("C", 2)]
+}
+source = "A"
+dist = {node: float("inf") for node in graph}
+dist[source] = 0
+pq = [(0, source)]
+while pq:
+    cost, u = heapq.heappop(pq)
+    if cost != dist[u]:
+        continue
+    for v, weight in graph[u]:
+        new_cost = cost + weight
+        if new_cost < dist[v]:
+            dist[v] = new_cost
+            heapq.heappush(pq, (new_cost, v))
+print("Shortest costs from", source, dist)`,
+C:`/* Dijkstra shortest paths for a small adjacency matrix */
+#include <stdio.h>
+#define N 4
+#define INF 9999
+int main(void) {
+    int g[N][N] = {{0,2,5,INF},{2,0,1,4},
+                   {5,1,0,2},{INF,4,2,0}};
+    int d[N], used[N] = {0};
+    for (int i=0;i<N;i++) d[i]=INF;
+    d[0]=0;
+    for (int k=0;k<N;k++) {
+        int u=-1;
+        for (int i=0;i<N;i++)
+            if (!used[i] && (u==-1 || d[i]<d[u])) u=i;
+        if (u==-1 || d[u]==INF) break;
+        used[u]=1;
+        for (int v=0;v<N;v++)
+            if (!used[v] && g[u][v]<INF &&
+                d[u]+g[u][v]<d[v]) d[v]=d[u]+g[u][v];
+    }
+    for (int i=0;i<N;i++) printf("A to %c: %d\\n",'A'+i,d[i]);
+    return 0;
+}`},
+leaky:{Python:`# Leaky Bucket: queue measured in packet units
+capacity = 8
+leak_rate = 3
+incoming = [4, 5, 2, 6, 1]
+queued = 0
+for t, arrival in enumerate(incoming, start=1):
+    accepted = min(arrival, capacity - queued)
+    dropped = arrival - accepted
+    queued += accepted
+    sent = min(queued, leak_rate)
+    queued -= sent
+    print(f"t={t}: in={arrival}, accepted={accepted}, "
+          f"sent={sent}, dropped={dropped}, queued={queued}")`,
+C:`/* Leaky Bucket simulation; units are abstract packets */
+#include <stdio.h>
+int main(void) {
+    int capacity=8, rate=3, queue=0;
+    int input[] = {4,5,2,6,1};
+    int n = sizeof(input)/sizeof(input[0]);
+    for (int t=0;t<n;t++) {
+        int accepted = input[t];
+        if (accepted > capacity-queue) accepted=capacity-queue;
+        int dropped = input[t]-accepted;
+        queue += accepted;
+        int sent = queue < rate ? queue : rate;
+        queue -= sent;
+        printf("t=%d in=%d sent=%d dropped=%d queued=%d\\n",
+               t+1,input[t],sent,dropped,queue);
+    }
+    return 0;
+}`},
+ns2:{Python:`# Python helper: calculate simple throughput from NS2 trace totals
+# Use this after extracting received bytes and simulation duration.
+received_bytes = 125000
+duration_seconds = 10.0
+throughput_bps = (received_bytes * 8) / duration_seconds
+print(f"Throughput: {throughput_bps:.0f} bit/s")
+# NS2 itself is commonly scripted with Tcl, not Python.
+# Example run command in a configured environment:
+# ns lan_simulation.tcl`,
+C:`/* Basic metric calculation from an NS2 experiment */
+#include <stdio.h>
+int main(void) {
+    double received_bytes = 125000.0;
+    double duration = 10.0;
+    if (duration <= 0) return 1;
+    double throughput = received_bytes * 8.0 / duration;
+    printf("Throughput = %.0f bit/s\\n", throughput);
+    puts("Use the NS2 trace to obtain received bytes and duration.");
+    return 0;
+}`},
+wireshark:{Python:`# Read a saved PCAP with Scapy (install separately: pip install scapy)
+# Use only captures you are authorised to analyse.
+from scapy.all import rdpcap, IP, TCP, UDP
+
+packets = rdpcap("lab_capture.pcap")
+for packet in packets:
+    if IP in packet:
+        src, dst = packet[IP].src, packet[IP].dst
+        proto = "TCP" if TCP in packet else "UDP" if UDP in packet else "IP"
+        print(src, "->", dst, proto, "length", len(packet))`,
+C:`/* Wireshark/tshark are analysis tools, not C libraries.
+   A C program can invoke tshark on a known local capture file. */
+#include <stdlib.h>
+int main(void) {
+    /* Fixed arguments only; do not build commands from untrusted input. */
+    return system("tshark -r lab_capture.pcap "
+                  "-T fields -e frame.number -e ip.src -e ip.dst");
+}`}
+};
+const codeDescriptions={linux:"Observe the host's interfaces, routes and listening sockets. The Python version captures command output; the C version demonstrates invoking fixed Linux utilities.",socket:"The examples show a TCP server endpoint and the lifecycle of a socket. Test on localhost. A complete application should validate all system-call return values and handle partial I/O.",stop:"Stop-and-Wait permits one outstanding frame. The model deliberately loses one acknowledgement to demonstrate timeout and retransmission.",gbn:"Go-Back-N uses cumulative ACKs. When a frame is missing, the sender goes back to the first unacknowledged frame and resends the outstanding sequence.",sr:"Selective Repeat buffers valid out-of-order frames and retransmits only the missing frame. This is a simplified event model, not a full timer-driven protocol stack.",smtp:"SMTP uses a command/response exchange. The Python example uses a local test SMTP service; the C sample highlights the protocol dialogue rather than implementing a mail client.",ftp:"FTP separates its control and data connections. Use a local test server and non-sensitive test files. The C sample outlines the protocol; the Python example uses the standard library.",routing:"Dijkstra computes shortest paths for non-negative edge weights. The graph is small and undirected for demonstration; adapt it to a directed topology if required.",leaky:"The queue accepts traffic up to capacity and transmits up to a fixed rate per time step. Packet units are used for this demonstration.",ns2:"NS2 uses Tcl scripts to define simulations. The examples show a simple post-processing metric calculation; the C/Python snippets do not replace the NS2 simulator.",wireshark:"Use Wireshark for interactive inspection or Scapy for programmatic PCAP analysis. Capture only traffic you are authorised to inspect."};
+const keys=["linux","socket","stop","gbn","sr","smtp","ftp","routing","leaky","ns2","wireshark","ns2"];
+function navTo(page){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(page).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>navTo(b.dataset.page)));
+function renderExercises(){document.getElementById('exerciseList').innerHTML=exercises.map((e,i)=>`<details class="exercise"><summary><span class="num">${String(e.n).padStart(2,'0')}</span><span>${e.title}</span><span class="co" style="margin-left:auto">${e.co}</span></summary><div class="exercise-body"><p><b>Aim:</b> ${e.aim}</p><div class="explain">${e.concept}</div><h4>Suggested procedure</h4><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p><b>Observation / analysis:</b> ${e.observe}</p><div class="codebar"><b>Study the implementation</b><button class="btn small" onclick="openCode('${e.code}')">Open code examples</button></div><label class="option"><input type="checkbox" onchange="markDone(${i},this.checked)" ${isDone(i)?'checked':''}> I have practised this exercise and can explain its output.</label></div></details>`).join('');}
+function filterModules(){let q=document.getElementById('moduleSearch').value.toLowerCase();document.querySelectorAll('#exerciseList details').forEach(d=>d.style.display=d.innerText.toLowerCase().includes(q)?'':'none');}
+function isDone(i){return JSON.parse(localStorage.getItem('npl_done')||'[]').includes(i)}
+function markDone(i,v){let a=JSON.parse(localStorage.getItem('npl_done')||'[]');a=v?[...new Set([...a,i])]:a.filter(x=>x!==i);localStorage.setItem('npl_done',JSON.stringify(a));updateProgress()}
+function updateProgress(){let a=JSON.parse(localStorage.getItem('npl_done')||'[]');document.getElementById('progressbar').style.width=(a.length/12*100)+'%';document.getElementById('progresscount').textContent=a.length+' / 12';}
+function resetProgress(){localStorage.removeItem('npl_done');renderExercises();updateProgress()}
+function setupCode(){let s=document.getElementById('codeTopic');s.innerHTML=exercises.filter((e,i)=>i!==11).map(e=>`<option value="${e.code}">${e.n}. ${e.title}</option>`).join('');showCode()}
+function showCode(){let k=document.getElementById('codeTopic').value||'linux',l=document.getElementById('codeLang').value;document.getElementById('codeExplain').textContent=codeDescriptions[k];document.getElementById('codeTitle').textContent=l+' · '+k.toUpperCase();document.getElementById('codeArea').textContent=codeSamples[k][l]}
+function openCode(k){document.getElementById('codeTopic').value=k;navTo('playground');showCode()}
+function copyCode(){navigator.clipboard?.writeText(document.getElementById('codeArea').textContent).then(()=>alert('Code copied.')).catch(()=>alert('Select and copy the code manually.'))}
+const quiz=[
+["Which Linux command is the modern tool for inspecting IP addresses and routes? ",["ip","mail","chmod","grep"],0,"The ip utility manages and displays network interfaces, addresses and routes."],
+["Which system call makes a TCP server wait for incoming connection requests? ",["connect()","listen()","send()","recv()"],1,"listen() marks a bound stream socket as passive and ready to accept connections."],
+["In Stop-and-Wait ARQ, what does the sender do when an ACK is not received before timeout? ",["Sends the next frame","Closes the interface","Retransmits the outstanding frame","Changes the IP address"],2,"The outstanding frame is retransmitted because delivery has not been confirmed."],
+["Which ARQ protocol typically uses cumulative acknowledgements and retransmits all outstanding frames after a loss? ",["Go-Back-N","Selective Repeat","Stop-and-Wait only","SMTP"],0,"Go-Back-N returns to the first unacknowledged frame and resends subsequent outstanding frames."],
+["What is a key feature of Selective Repeat? ",["No acknowledgements","Receiver buffers out-of-order frames","Only one frame can ever be sent","It replaces IP routing"],1,"Selective Repeat can buffer valid out-of-order frames and acknowledge them individually."],
+["Which protocol is primarily used to submit and relay email? ",["FTP","DNS","SMTP","ARP"],2,"SMTP is the application-layer protocol used for sending and relaying email."],
+["Traditional FTP uses which connection arrangement? ",["Only ICMP","A control connection and a separate data connection","Only UDP broadcast","A DNS tunnel"],1,"FTP uses a control connection and a separate data connection for transfers."],
+["Which algorithm is commonly used for shortest paths with non-negative edge weights? ",["Dijkstra","Round Robin","Leaky Bucket","CRC"],0,"Dijkstra's algorithm computes shortest paths when edge weights are non-negative."],
+["What does a Leaky Bucket model help achieve? ",["Name resolution","Traffic shaping at a controlled output rate","Encryption of packets","Dynamic IP assignment"],1,"The bucket smooths bursts by transmitting queued traffic at a controlled rate."],
+["In Wireshark, what is a display filter used for? ",["Changing packet payloads","Selecting packets shown from a capture","Assigning IP addresses","Starting a TCP server"],1,"Display filters control which captured packets are shown without changing the capture itself."]
+];
+function renderQuiz(){document.getElementById('quizArea').innerHTML=quiz.map((q,i)=>`<div class="quiz-q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<div id="fb${i}" class="feedback"></div></div>`).join('')}
+function submitQuiz(){let score=0;quiz.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`);let fb=document.getElementById('fb'+i);if(v&&+v.value===q[2]){score++;fb.style.color='var(--green)';fb.textContent='Correct — '+q[3]}else{fb.style.color='#b45309';fb.textContent='Review: '+q[3]}});document.getElementById('quizResult').textContent=`Your score: ${score} / ${quiz.length}. Review the explanations and try again.`}
+function resetQuiz(){document.querySelectorAll('#quizArea input').forEach(x=>x.checked=false);document.querySelectorAll('#quizArea .feedback').forEach(x=>x.textContent='');document.getElementById('quizResult').textContent=''}
+let memoryDeck=[],first=null,lock=false,matches=0;
+const pairs=[["IP address","Identifies a host"],["Port","Identifies an application endpoint"],["ACK","Acknowledgement"],["Router","Forwards packets between networks"]];
+function newMemory(){memoryDeck=[];pairs.forEach((p,i)=>p.forEach((v,j)=>memoryDeck.push({v,pair:i,side:j})));memoryDeck.sort(()=>Math.random()-.5);first=null;lock=false;matches=0;document.getElementById('memoryStatus').textContent='Find all matching pairs.';document.getElementById('memoryBoard').innerHTML=memoryDeck.map((x,i)=>`<button class="tile" data-i="${i}" onclick="flipTile(${i})">?</button>`).join('')}
+function flipTile(i){if(lock)return;let b=document.querySelectorAll('.tile')[i];if(b.classList.contains('matched')||b.classList.contains('revealed'))return;b.textContent=memoryDeck[i].v;b.classList.add('revealed');if(first===null){first=i;return}let a=first;first=null;if(memoryDeck[a].pair===memoryDeck[i].pair){document.querySelectorAll('.tile')[a].classList.add('matched');b.classList.add('matched');matches++;if(matches===4)document.getElementById('memoryStatus').textContent='Excellent! All pairs matched.'}else{lock=true;setTimeout(()=>{[a,i].forEach(k=>{let el=document.querySelectorAll('.tile')[k];el.textContent='?';el.classList.remove('revealed')});lock=false},850)}}
+let handshake=[],picked=[];
+function resetHandshake(){handshake=["SYN","SYN-ACK","ACK"].sort(()=>Math.random()-.5);picked=[];document.getElementById('handshakeChoices').innerHTML=handshake.map((x,i)=>`<button class="btn secondary" onclick="pickHandshake(${i})">${x}</button>`).join('');document.getElementById('handshakeStatus').textContent='Your sequence: —'}
+function pickHandshake(i){let x=handshake[i];if(picked.includes(x))return;picked.push(x);document.getElementById('handshakeStatus').textContent='Your sequence: '+picked.join(' → ');if(picked.length===3)document.getElementById('handshakeStatus').textContent=picked.join(' → ')+(picked.join(',')==='SYN,SYN-ACK,ACK'?' · Correct! TCP connection established.':' · Not quite. Reset and try again.')}
+function gameAnswer(v){document.getElementById('gameAnswer').textContent=v==='2, 3'?'Correct. Go-Back-N retransmits from the missing frame onward, including later outstanding frames.':'Try again. In Go-Back-N, the sender retransmits the missing frame and subsequent outstanding frames.';document.getElementById('gameAnswer').style.color=v==='2, 3'?'var(--green)':'#b45309'}
+const learningItems=["I can explain the difference between TCP and UDP.","I can trace the TCP three-way handshake.","I can explain sequence numbers and acknowledgements.","I can compare Go-Back-N with Selective Repeat.","I can write and test a local TCP client/server.","I can calculate a shortest path in a weighted graph.","I can explain traffic shaping using Leaky Bucket.","I can apply a Wireshark display filter and interpret a packet."];
+document.getElementById('learnChecklist').innerHTML=learningItems.map((x,i)=>`<label class="option"><input type="checkbox" class="learncheck"> ${x}</label>`).join('');
+renderExercises();updateProgress();setupCode();renderQuiz();newMemory();resetHandshake();
+</script>
+</body></html>
